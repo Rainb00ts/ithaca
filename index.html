@@ -144,6 +144,8 @@ dialog[open]{animation:slide .32s cubic-bezier(.2,.7,.3,1)}
 @keyframes slide{from{transform:translateX(100%)}}
 @media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
 dialog::backdrop{background:#0007}
+dialog{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body.locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 dialog .key{margin:0 -20px 20px;border-top:0}
 #pTitle{font-size:clamp(24px,6vw,30px);overflow-wrap:anywhere;padding-right:44px}
 .xbtn{position:absolute;top:46px;right:14px;width:40px;min-height:40px;padding:0;border:1px solid var(--line);border-radius:50%;font-size:24px;line-height:1;color:var(--ink);background:none}
@@ -619,6 +621,15 @@ function page(p){curPage=["streaks","scrolls"].includes(p)?p:"journey";$("listVi
     try{await db.doc(base+"meta/journey").set({base:n,dbase,at:Date.now()});toast("Back to Troy. A new voyage begins.")}
     catch{jbase=old;dbase=oldD;lastPos=prog();render();toast("The reset didn't save. Check your connection and try again.")}
   };
+}
+/* While any panel is open, the page behind it stays still: on iPhone a scroll inside the panel would otherwise move
+   the page. The page is pinned where it was and put back on close. */
+{let y=0;const ds=[...document.querySelectorAll("dialog")];
+  const sync=()=>{const open=ds.some(d=>d.open),b=document.body;
+    if(open&&!b.classList.contains("locked")){y=scrollY;b.style.top=`-${y}px`;b.classList.add("locked")}
+    else if(!open&&b.classList.contains("locked")){b.classList.remove("locked");b.style.top="";scrollTo({top:y,behavior:"instant"})}};
+  if(typeof MutationObserver!=="undefined"){const mo=new MutationObserver(sync);ds.forEach(d=>mo.observe(d,{attributes:true,attributeFilter:["open"]}))}
+  ds.forEach(d=>d.addEventListener?.("close",sync));
 }
 /* Pull down from the top of the page to reload it: tasks are read again. */
 {const p=$("ptr"),need=80;let y0=null,dy=0;
