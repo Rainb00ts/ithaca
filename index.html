@@ -184,6 +184,7 @@ label input,label textarea{margin-top:4px}
    <g fill="none" stroke="#7fb3d9" stroke-width="2.5" stroke-linecap="round" opacity=".55"><path d="M-10 146q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0"/><path d="M4 160q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0" opacity=".6"/></g>
    <path d="M68.0 130H575.0" stroke="#d9b45a" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" opacity=".6"/>
    <path id="sailed" d="M68.0 130H68.0" stroke="#d9b45a" stroke-width="3" stroke-linecap="round"/>
+   <text id="hereName" x="80" y="156" text-anchor="middle" font-family="Cinzel, Times New Roman, serif" font-size="11" font-weight="600" fill="#d9b45a"></text>
    <text id="nextName" x="594" y="156" text-anchor="end" font-family="Cinzel, Times New Roman, serif" font-size="11" font-weight="600" fill="#d9b45a"></text>
    <g id="nextIsle" transform="translate(548 0)"><path d="M0 126Q8 114 22 110Q34 99 50 100Q68 102 76 112Q84 118 88 126Z" fill="#e6cf96"/><path d="M5 119Q10 113 22 110Q34 99 50 100Q68 102 76 112Q82 116 84 120Q46 116 5 119Z" fill="#7d8f4e"/><path d="M47 104V91" stroke="#6b4423" stroke-width="2.2" stroke-linecap="round"/><path d="M47 91q-8-3-12 2M47 91q8-4 12 1M47 91q-4-6-10-5M47 91q4-7 10-5" stroke="#5f7a3a" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>
    <!-- Ismarus, Odyssey Book 9: the walled town of the Cicones on its hill, sheep and jars of wine on the shore -->
@@ -316,7 +317,7 @@ function strip(pos,day,next){
   $("stops").innerHTML=Array.from({length:LEG},(_,i)=>{const k=i+1,on=k<=day;return `<circle cx="${dx(k).toFixed(1)}" cy="130" r="${k===day?6:4}" fill="${on?"#d9b45a":"#f5edd9"}" stroke="#0f3d63" stroke-width="2" opacity="${on?1:.6}"/>`}).join("");
   $("sailed").setAttribute("d",`M${DX0} 130H${dx(day).toFixed(1)}`);
   $("ship").style.transform=`translate(${(dx(day)-50).toFixed(1)}px,75px) scale(.45)`;
-  $("nextName").textContent=short(next);
+  $("nextName").textContent=short(next);$("hereName").textContent=short(pos);
   $("isleIsmarus").style.display=next===1?"":"none";$("nextIsle").style.display=next===1?"none":"";
   $("horse").style.display=pos===0?"":"none";
   $("strip").setAttribute("aria-label",`Odysseus's ship at ${STOPS[pos][0]}, day ${day} of ${LEG} on the way to ${STOPS[next][0]}`);
