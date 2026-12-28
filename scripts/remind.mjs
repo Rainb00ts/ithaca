@@ -1,6 +1,6 @@
 // Ithaca reminders, run by .github/workflows/remind.yml every 15 minutes.
-// Habits with "Remind me" ping at their time (9 AM if none) on the days they're due, unless done today.
-// Tasks with "Remind me" ping at 9 AM on their due date, unless done. Times use the phone's saved time zone.
+// Habits with "Remind me" ping at their reminder time (their own time, or 9 AM, if not changed) on the days
+// they're due, unless done today. Tasks ping at their reminder time (9 AM if not changed) on their due date. Times use the phone's saved time zone.
 // The service account comes from the FIREBASE_SERVICE_ACCOUNT repository secret; nothing secret is in this file.
 // This repo is public, so the log prints counts only, never anyone's tasks.
 import admin from "firebase-admin";
@@ -28,10 +28,10 @@ export function dueAt(t, L) {
   if (t.repeat) {
     if (t.lastDate === L.date) return null;
     if (t.repeat === "weekly") { const ds = daysOf(t); if (ds.length ? !ds.includes(L.dow) : L.dow !== 1) return null; }
-    return toMin(t.time) ?? MORNING;
+    return toMin(t.remindAt) ?? toMin(t.time) ?? MORNING;
   }
   if (t.done || t.due !== L.date) return null;
-  return MORNING;
+  return toMin(t.remindAt) ?? MORNING;
 }
 
 async function main() {
