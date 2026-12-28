@@ -12,7 +12,7 @@ const db = admin.firestore(), fcm = admin.messaging();
 
 const MORNING = 9 * 60;   // 9 AM
 const WINDOW = 60;        // still send up to an hour late, since scheduled runs can start late
-const LINK = "https://rainboots11.github.io/ithaca/";
+const LINK = "https://rainb00ts.github.io/ithaca/";
 
 export function localNow(tz, now = new Date()) {
   const f = new Intl.DateTimeFormat("en-CA", { timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23", weekday: "short" });
