@@ -184,6 +184,7 @@ label input,label textarea{margin-top:4px}
    <g fill="none" stroke="#7fb3d9" stroke-width="2.5" stroke-linecap="round" opacity=".55"><path d="M-10 146q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0"/><path d="M4 160q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0" opacity=".6"/></g>
    <path d="M68.0 130H575.0" stroke="#d9b45a" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" opacity=".6"/>
    <path id="sailed" d="M68.0 130H68.0" stroke="#d9b45a" stroke-width="3" stroke-linecap="round"/>
+   <g id="nextIsle" transform="translate(548 0)"><path d="M0 126Q8 114 22 110Q34 99 50 100Q68 102 76 112Q84 118 88 126Z" fill="#e6cf96"/><path d="M5 119Q10 113 22 110Q34 99 50 100Q68 102 76 112Q82 116 84 120Q46 116 5 119Z" fill="#7d8f4e"/><path d="M47 104V91" stroke="#6b4423" stroke-width="2.2" stroke-linecap="round"/><path d="M47 91q-8-3-12 2M47 91q8-4 12 1M47 91q-4-6-10-5M47 91q4-7 10-5" stroke="#5f7a3a" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>
    <g id="stops"></g>
    <g transform="translate(-32 0)"><g><path d="M56 126Q64 112 80 107Q94 92 116 93Q140 95 151 107Q162 114 168 126Z" fill="#e6cf96"/><path d="M61 118Q66 110 80 107Q94 92 116 93Q140 95 151 107Q160 112 163 118Q112 114 61 118Z" fill="#7d8f4e"/><path d="M92 104v-16h4v4h4v-4h4v4h4v-4h4v4h4v-4h4v4h4v-4h4v16Z" fill="#f5edd9"/><path d="M85 104v-20h7v20ZM128 104v-20h7v20Z" fill="#d9b45a"/><path d="M107 104v-7a3 3 0 0 1 6 0v7Z" fill="#0f3d63"/></g>
    <g id="horse" transform="translate(-3 -5)"><rect x="112" y="119" width="15" height="2" fill="#6b4423"/><circle cx="114" cy="122" r="1.6" fill="#4a2f18"/><circle cx="125" cy="122" r="1.6" fill="#4a2f18"/><path d="M114 116h1.5v3H114ZM116.5 116h1.5v3h-1.5ZM121.5 116h1.5v3h-1.5ZM124 116h1.5v3H124Z" fill="#6b4423"/><rect x="113" y="112" width="13" height="5" rx="1.5" fill="#8a5a2b"/><path d="M123 113L126 105L129 106L126.5 113Z" fill="#8a5a2b"/><path d="M125.5 104.5L131 105.5L131 107.5L127.5 107.5Z" fill="#8a5a2b"/><path d="M126.5 104.5l.5-2 1 2Z" fill="#6b4423"/><path d="M113 113q-3 1-2 5" fill="none" stroke="#6b4423" stroke-width="1.2" stroke-linecap="round"/>
@@ -289,16 +290,19 @@ const nice=s=>parse(s).toLocaleDateString("en-US",{weekday:"short",month:"short"
 
 const STOPS=[["Troy", "Ten years of war end with Odysseus's own idea: a hollow wooden horse full of soldiers at the city gates."], ["Ismarus, land of the Cicones", "His men raid the city of the Cicones, linger too long, and are driven back to the ships."], ["Land of the Lotus-Eaters", "Men who taste the lotus forget home. Odysseus drags them back to the ships."], ["The Cyclops' cave", "He blinds the Cyclops Polyphemus and slips out clinging under a ram."], ["Aeolia", "Aeolus gives him a bag of winds. In sight of Ithaca, the crew opens it."], ["Land of the Laestrygonians", "Giants hurl boulders and sink every ship except Odysseus's own."], ["Aeaea, Circe's island", "The witch Circe turns his men into pigs. Odysseus draws his sword and wins them back."], ["The Underworld", "At the edge of the land of the dead, the prophet Tiresias tells him the way home."], ["The Sirens", "His crew's ears are stopped with wax. Tied to the mast, Odysseus hears the Sirens sing."], ["Scylla and Charybdis", "Sailing between a six-headed monster and a whirlpool, he loses six men to Scylla."], ["Thrinacia", "The starving crew eat the sun god's cattle, and Zeus destroys the last ship."], ["Ogygia, Calypso's island", "Alone now, he spends seven years with the nymph Calypso, longing for home."], ["Scheria, land of the Phaeacians", "Shipwrecked, he tells the Phaeacian court his story, and they sail him home."], ["Ithaca", "Home at last, greeted by his old dog Argos. He strings the great bow."]];
 const LEGS=STOPS.length-1;
-const XS=[68.0, 107.0, 146.0, 185.0, 224.0, 263.0, 302.0, 341.0, 380.0, 419.0, 458.0, 497.0, 536.0, 575.0];
 
 let db=null,base="",tasks={},ready=false,editing=null,undoFn=null,timer=0,queue=Promise.resolve(),lastPos=null;
 
-/* Progress strip: one dot per stop, the ship parks just left of the current one and sails to the next when a task is finished. */
-function strip(pos){
-  $("stops").innerHTML=XS.map((x,i)=>`<circle cx="${x}" cy="130" r="${i===pos?6:4}" fill="${i<=pos?"#d9b45a":"#f5edd9"}" stroke="#0f3d63" stroke-width="2" opacity="${i<=pos?1:.6}"/>`).join("");
-  $("sailed").setAttribute("d",`M${XS[0]} 130H${XS[pos]}`);
-  $("ship").style.transform=`translate(${Math.max(XS[pos]-98,-6)}px,75px) scale(.45)`;
-  $("strip").setAttribute("aria-label",`Odysseus's ship at stop ${pos+1} of ${XS.length}: ${STOPS[pos][0]}`);
+/* Progress strip: the leg from the island the ship is at to the next one. Each of the 15 dots is one day with at
+   least one habit finished (a streak day); the 15th dot is the next island, where its scroll opens. */
+const LEG=15,DX0=68,DX1=566,dx=k=>DX0+k*(DX1-DX0)/LEG;
+const short=i=>STOPS[i][0].split(",")[0];
+function strip(pos,day,next){
+  $("stops").innerHTML=Array.from({length:LEG},(_,i)=>{const k=i+1,on=k<=day;return `<circle cx="${dx(k).toFixed(1)}" cy="130" r="${k===day?6:4}" fill="${on?"#d9b45a":"#f5edd9"}" stroke="#0f3d63" stroke-width="2" opacity="${on?1:.6}"/>`}).join("");
+  $("sailed").setAttribute("d",`M${DX0} 130H${dx(day).toFixed(1)}`);
+  $("ship").style.transform=`translate(${Math.max(dx(day)-98,-6)}px,75px) scale(.45)`;
+  $("horse").style.display=pos===0?"":"none";
+  $("strip").setAttribute("aria-label",`Odysseus's ship at ${STOPS[pos][0]}, day ${day} of ${LEG} on the way to ${STOPS[next][0]}`);
 }
 
 /* Repeating tasks: repeat is "daily" or "weekly". They are never stored as done; instead lastDate (YYYY-MM-DD) marks the last
@@ -332,11 +336,13 @@ let badges={};
 let scrolls={0:{at:0}},scrollsLoaded=false;
 /* Each scroll remembers the finished count (n) and reset point (b) it was opened at. If that count drops back below
    n without a reset, as with an Undo or unticking, the scroll closes again; a journey reset never closes one. */
+/* Scrolls opened under the old rule (one per finished task, v missing) close again; from v2 on, a scroll opens when the
+   ship reaches the island, and closes again if the streak days drop back below its count without a reset. */
 function unlockScrolls(upTo){
-  if(!ready||!scrollsLoaded||!db||!base)return;
-  const raw=doneCount();let changed=false;
-  Object.keys(scrolls).forEach(k=>{const r=scrolls[k];if(+k>0&&r&&r.n!==undefined&&r.b===jbase&&raw<r.n){delete scrolls[k];changed=true}});
-  const fresh=[];for(let i=0;i<=Math.min(upTo,LEGS);i++)if(!scrolls[i]){scrolls[i]={at:Date.now(),n:raw,b:jbase};fresh.push(i)}
+  if(!ready||!scrollsLoaded||!seeded||!db||!base)return;
+  const d=prog();let changed=false;
+  Object.keys(scrolls).forEach(k=>{const r=scrolls[k];if(+k>0&&r&&(r.v!==2||(r.b===dbase&&d<r.n))){delete scrolls[k];changed=true}});
+  const fresh=[];for(let i=0;i<=Math.min(upTo,LEGS);i++)if(!scrolls[i]){scrolls[i]=i?{at:Date.now(),n:Math.min(d,i*LEG),b:dbase,v:2}:{at:0};fresh.push(i)}
   if(fresh.length)changed=true;
   if(!changed)return;db.doc(base+"meta/scrolls").set({got:scrolls}).catch(()=>{});
   if(!fresh.length||fresh.every(i=>i===0))return;
@@ -377,8 +383,12 @@ const nextOn=(t,after)=>{const ds=daysOf(t),w=new Date().getDay();for(let n=afte
 const clock=hm=>{if(!hm)return"";const[h,m]=hm.split(":").map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})};
 const doneCount=()=>Object.values(tasks).reduce((n,t)=>n+(t.repeat?(t.count||0):t.done?1:0),0);
 /* Reset journey: progress counts from jbase, the finished count at the last reset (kept in lists/meta/journey). */
-let jbase=0;
-const journey=n=>(n=Math.max(0,n-jbase),{pos:n===0?0:(n-1)%LEGS+1,voyage:n===0?1:Math.floor((n-1)/LEGS)+1});
+let jbase=0,dbase=0,seenSeed=false;
+/* Sailing goes by streak days now: dbase is how many were logged at the last journey reset (kept in meta/journey). */
+const prog=()=>Math.max(0,sdays.size-dbase);
+const journey=d=>{const legs=Math.floor(d/LEG),day=d%LEG;
+  if(legs>0&&legs%LEGS===0&&day===0)return{pos:LEGS,voyage:legs/LEGS,day:0,next:1};
+  const pos=legs%LEGS;return{pos,voyage:Math.floor(legs/LEGS)+1,day,next:pos+1}};
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 const nowHM=()=>{const d=new Date();return p2(d.getHours())+":"+p2(d.getMinutes())};
 /* A trial is late after its due date, or on the day itself once its optional time has passed. */
@@ -402,14 +412,14 @@ function render(){
   const daily=ids.filter(id=>tasks[id].repeat).sort((a,b)=>(isDone(tasks[a])-isDone(tasks[b]))||(offDay(tasks[a])-offDay(tasks[b]))||(tasks[a].time||"99").localeCompare(tasks[b].time||"99")||(tasks[a].created||0)-(tasks[b].created||0));
   const todo=ids.filter(id=>!tasks[id].repeat&&!isDone(tasks[id])).sort((a,b)=>{const A=tasks[a],B=tasks[b];return (A.due||"9999").localeCompare(B.due||"9999")||(A.time||"99").localeCompare(B.time||"99")||(A.created||0)-(B.created||0)});
   const done=ids.filter(id=>!tasks[id].repeat&&isDone(tasks[id])&&!tasks[id].archived).sort((a,b)=>(tasks[b].doneAt||0)-(tasks[a].doneAt||0));
-  const n=doneCount(),{pos,voyage}=journey(n);
+  const n=doneCount(),d=prog(),{pos,voyage,day,next}=journey(d);
 
   $("big").textContent=STOPS[pos][0];
   $("sub").textContent=STOPS[pos][1];
-  strip(pos);
+  strip(pos,day,next);
   unlockScrolls(voyage>1?LEGS:pos);scrollsView();logDay();
   streaksView();
-  $("voy").textContent=`Voyage ${voyage}`;
+  $("voy").textContent=`${voyage>1?`Voyage ${voyage} · `:""}${day===0&&pos>0?`Arrived at ${short(pos)}`:`Day ${day} of ${LEG} to ${short(next)}`}`;
   $("tally").textContent=`${n} task${n===1?"":"s"} finished in all`;
 
   const dLeft=daily.filter(id=>!isDone(tasks[id])&&!offDay(tasks[id])).length;
@@ -420,8 +430,8 @@ function render(){
   $("doneCount").textContent=done.length?String(done.length):"";
   $("done").innerHTML=done.length?`<ul>${done.map(id=>row(id,tasks[id])).join("")}</ul>`:`<p class="empty">Tasks you tick off land here.</p>`;
   $("clear").hidden=!done.some(id=>!tasks[id].repeat);
-  if(lastPos!==null&&n>lastPos){const j=journey(n);toast(j.pos===LEGS?"You reached Ithaca. Well sailed!":`On to ${STOPS[j.pos][0]}`,undoFn)}
-  lastPos=n;
+  if(lastPos!==null&&seenSeed&&d>lastPos)toast(day===0?(pos===LEGS?"You reached Ithaca. Well sailed!":`You reached ${short(pos)}!`):`Day ${day} of ${LEG} to ${short(next)}`,undoFn);
+  lastPos=d;if(seeded)seenSeed=true;
   if($("dlg").open&&$("form").hidden)panel(editing);
   if(focus&&!$("dlg").open)$(focus)?.focus({preventScroll:true});
 }
@@ -478,7 +488,7 @@ function setDone(id,on,extra){
   if(extra)next={...next,...extra};
   write([[id,next]]).catch(()=>{});
   if(before.repeat)logDay();
-  if(!on){lastPos=doneCount();toast(`${before.title} is back on your list`)}
+  if(!on){lastPos=prog();toast(`${before.title} is back on your list`)}
 }
 function bump(id,delta){
   const t=tasks[id];if(!t)return;const g=goalOf(t),p=progOf(t),n=Math.max(0,Math.min(g,p+delta));
@@ -555,13 +565,13 @@ $("form").onsubmit=e=>{
   write([[id,nt]]).then(()=>toast("Saved"),()=>{});
   panel(id);
 };
-$("del").onclick=()=>{const id=editing,t=tasks[id];$("dlg").close();if(!t)return;lastPos=null;write([[id,null]]).then(()=>{lastPos=doneCount();toast(`${t.title} deleted`,()=>{lastPos=null;write([[id,t]]).then(()=>lastPos=doneCount(),()=>{})})},()=>{})};
+$("del").onclick=()=>{const id=editing,t=tasks[id];$("dlg").close();if(!t)return;lastPos=null;write([[id,null]]).then(()=>{lastPos=prog();toast(`${t.title} deleted`,()=>{lastPos=null;write([[id,t]]).then(()=>lastPos=prog(),()=>{})})},()=>{})};
 $("clear").onclick=()=>{
   const ids=Object.keys(tasks).filter(id=>!tasks[id].repeat&&tasks[id].done&&!tasks[id].archived),old=ids.map(id=>[id,tasks[id]]);
   write(ids.map(id=>[id,{...tasks[id],archived:true}])).catch(()=>{});
   toast("Past list cleared. Your journey progress stays.",()=>write(old).catch(()=>{}));
 };
-$("undo").onclick=()=>{$("toast").hidden=true;const f=undoFn;undoFn=null;if(f){lastPos=null;Promise.resolve(f()).finally(()=>lastPos=doneCount())}};
+$("undo").onclick=()=>{$("toast").hidden=true;const f=undoFn;undoFn=null;if(f){lastPos=null;Promise.resolve(f()).finally(()=>lastPos=prog())}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
 function streaksView(){
   const cur=curStreak(),best=bestStreak(),doneToday=sdays.has(today());
@@ -585,9 +595,9 @@ function page(p){curPage=["streaks","scrolls"].includes(p)?p:"journey";$("listVi
   $("rdlg").addEventListener("click",e=>{if(e.target===$("rdlg"))$("rdlg").close()});
   $("rYes").onclick=async()=>{
     if(!db||!base){$("rErr").textContent="Your journey hasn't loaded yet, so nothing was reset.";return}
-    const old=jbase,n=doneCount();jbase=n;lastPos=n;render();$("rdlg").close();scrollTo({top:0,behavior:"smooth"});
-    try{await db.doc(base+"meta/journey").set({base:n,at:Date.now()});toast("Back to Troy. A new voyage begins.")}
-    catch{jbase=old;lastPos=doneCount();render();toast("The reset didn't save. Check your connection and try again.")}
+    const old=jbase,oldD=dbase,n=doneCount();jbase=n;dbase=sdays.size;lastPos=prog();render();$("rdlg").close();scrollTo({top:0,behavior:"smooth"});
+    try{await db.doc(base+"meta/journey").set({base:n,dbase,at:Date.now()});toast("Back to Troy. A new voyage begins.")}
+    catch{jbase=old;dbase=oldD;lastPos=prog();render();toast("The reset didn't save. Check your connection and try again.")}
   };
 }
 /* Pull down from the top of the page to reload it: tasks are read again. */
@@ -720,13 +730,13 @@ const slow=setTimeout(trouble,10000);
   if(!db){db=localDB;base="lists/"}
   const canSave=true;
   db.collection(base+"meta").onSnapshot(s=>{metaReady=true;const sk=s.docs.find(d=>d.id==="streak")?.data();if(sk){sdays=new Set([...(Array.isArray(sk.days)?sk.days.filter(x=>typeof x==="string"&&/^\d{4}-\d\d-\d\d$/.test(x)):[]),...sdays]);sbest=Math.max(sbest,+sk.best||0);streaksView()}seedStreak();
-    const sc=s.docs.find(d=>d.id==="scrolls")?.data();if(sc?.got&&typeof sc.got==="object")Object.keys(sc.got).forEach(k=>{const i=+k;if(Number.isInteger(i)&&i>=0&&i<=LEGS&&!scrolls[i]){const g=sc.got[k]||{};scrolls[i]={at:+g.at||0,...(Number.isFinite(+g.n)&&g.n!==undefined?{n:+g.n,b:+g.b||0}:{})}}});scrollsLoaded=true;
-    const j=s.docs.find(d=>d.id==="journey")?.data(),bg=s.docs.find(d=>d.id==="badges")?.data();if(bg?.earned&&typeof bg.earned==="object"){badges={...bg.earned,...badges};streaksView()}const b0=Math.max(0,+j?.base||0);if(b0!==jbase){jbase=b0;lastPos=null;render();lastPos=doneCount()}},()=>{});
+    const sc=s.docs.find(d=>d.id==="scrolls")?.data();if(sc?.got&&typeof sc.got==="object")Object.keys(sc.got).forEach(k=>{const i=+k;if(Number.isInteger(i)&&i>=0&&i<=LEGS&&!scrolls[i]){const g=sc.got[k]||{};scrolls[i]={at:+g.at||0,...(Number.isFinite(+g.n)&&g.n!==undefined?{n:+g.n,b:+g.b||0}:{}),...(g.v===2?{v:2}:{})}}});scrollsLoaded=true;
+    const j=s.docs.find(d=>d.id==="journey")?.data(),bg=s.docs.find(d=>d.id==="badges")?.data();if(bg?.earned&&typeof bg.earned==="object"){badges={...bg.earned,...badges};streaksView()}const b0=Math.max(0,+j?.base||0),d0=Math.max(0,+j?.dbase||0);if(b0!==jbase||d0!==dbase){jbase=b0;dbase=d0;lastPos=null;render();lastPos=prog()}},()=>{});
   db.collection(base+"tasks").onSnapshot(s=>{
     if(!s.docs.length&&s.metadata?.fromCache)return;
     tasks=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));
     const first=!ready;ready=true;
-    if(first){clearTimeout(slow);lastPos=doneCount();if(canSave===false)readOnly();else{$("addBtn").disabled=false}}
+    if(first){clearTimeout(slow);lastPos=prog();if(canSave===false)readOnly();else{$("addBtn").disabled=false}}
     render();if(first)seedStreak();
     if(first&&pending&&tasks[pending.id]){pending.view?panel(pending.id):show(pending);pending=null}
   },trouble);
