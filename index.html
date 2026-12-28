@@ -134,6 +134,7 @@ li.sw.late .row{background:color-mix(in srgb,var(--bad) 14%,var(--card))}
 .swbg.back{justify-content:flex-start;padding-left:18px;background:var(--gold);color:var(--btnInk)}
 li.sw.armed .swbg.go,li.sw.armedb .swbg.back{filter:brightness(1.15)}
 #aGoalH{margin-top:6px;font-size:14px}
+label.chk{display:flex;align-items:center;gap:10px;font-size:16px}
 .kind{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:18px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .kind button{border:0;border-radius:0;font-family:Cinzel,"Times New Roman",serif;color:var(--soft)}
 .kind button[aria-pressed=true]{background:var(--btn);color:var(--btnInk)}
@@ -257,6 +258,7 @@ label input,label textarea{margin-top:4px}
   <label>Task<input id="title" maxlength="120" autocomplete="off"></label>
   <label>Note (optional)<textarea id="note" maxlength="500"></textarea></label>
   <label>How many times<input id="fgoal" type="number" inputmode="numeric" min="1" max="99" value="1"></label>
+  <label class="chk"><input type="checkbox" id="frem">Remind me</label><p class="cap">Habits remind you at their time, or 9 AM if they have none. Tasks remind you at 9 AM on their due date.</p>
   <label id="ftimeL"><span id="ftimeT">Time of day (optional)</span><input id="ftime" type="time"></label>
   <label>Repeats<select id="frep"><option value="">Never</option><option value="daily">Every day</option><option value="weekly">Every week</option></select></label>
   <div class="fl" id="fDayL" hidden><span>On</span><div class="wdays" id="fDays" role="group" aria-label="Day of the week"><button type="button" data-wd="0" aria-label="Sunday" aria-pressed="false">Sun</button><button type="button" data-wd="1" aria-label="Monday" aria-pressed="false">Mon</button><button type="button" data-wd="2" aria-label="Tuesday" aria-pressed="false">Tue</button><button type="button" data-wd="3" aria-label="Wednesday" aria-pressed="false">Wed</button><button type="button" data-wd="4" aria-label="Thursday" aria-pressed="false">Thu</button><button type="button" data-wd="5" aria-label="Friday" aria-pressed="false">Fri</button><button type="button" data-wd="6" aria-label="Saturday" aria-pressed="false">Sat</button></div></div>
@@ -276,6 +278,7 @@ label input,label textarea{margin-top:4px}
   <div id="aTri" hidden><label>Due by (optional)<input id="aDue" type="date"></label><label>By what time (optional)<input id="aDueT" type="time"></label></div>
   <label>How many times<input id="aGoal" type="number" inputmode="numeric" min="1" max="99" value="1"></label>
   <p class="cap" id="aGoalH">Leave it at 1 for a simple tick. Above 1, each tap on its box adds one.</p>
+  <label class="chk"><input type="checkbox" id="aRem">Remind me</label><p class="cap">Habits remind you at their time, or 9 AM if they have none. Tasks remind you at 9 AM on their due date.</p>
   <label>Note (optional)<textarea id="aNote" maxlength="500"></textarea></label>
   <p class="err" id="aErr" role="alert"></p>
   <div class="acts"><button class="main" id="aSave">Add habit</button><button type="button" id="aCancel">Cancel</button></div>
@@ -490,7 +493,7 @@ $("aform").onsubmit=e=>{
   if(!title){$("aErr").textContent="Give it a name.";$("aName").focus();return}
   const rit=aKind==="ritual",repeat=rit?$("aRep").value:"",due=rit?"":$("aDue").value,time=rit?$("aTime").value:$("aDueT").value,wday=repeat==="weekly"?dayOf($("aDays")):"";
   if(repeat==="weekly"&&!wday.length){$("aErr").textContent="Pick at least one day.";return}
-  write([[crypto.randomUUID(),{title,note:$("aNote").value.trim(),due,done:false,doneAt:null,archived:false,created:Date.now(),repeat,time,goal:goalOf({goal:$("aGoal").value}),prog:0,...(rit&&{wday,count:0,streak:0,lastDate:""})}]]).catch(()=>{});
+  write([[crypto.randomUUID(),{title,note:$("aNote").value.trim(),due,done:false,doneAt:null,archived:false,created:Date.now(),repeat,time,goal:goalOf({goal:$("aGoal").value}),prog:0,remind:$("aRem").checked,...(rit&&{wday,count:0,streak:0,lastDate:""})}]]).catch(()=>{});
   $("adlg").close();
   toast(rit?`${title} added to Habits${repeat==="weekly"?`, ${repLabel({repeat,wday})}`:""}${time?` at ${clock(time)}`:""}`:`${title} added to Tasks${due?`, due ${nice(due)}`:""}${time?`${due?"":", due"} by ${clock(time)}`:""}`);
 };
@@ -559,7 +562,7 @@ function panel(id){
   $("pMinus").hidden=g<2;$("pMinus").disabled=!pr;
   if(!$("dlg").open)$("dlg").showModal();
 }
-function show(d){editing=d.id;$("view").hidden=true;$("form").hidden=false;$("title").value=d.title;$("note").value=d.note;$("due").value=d.due;$("frep").value=d.repeat||"";$("ftime").value=d.time||"";$("ftimeT").textContent=timeLbl(d.repeat);$("fgoal").value=d.goal||1;$("fDayL").hidden=d.repeat!=="weekly";pickDay($("fDays"),daysFor(d));$("err").textContent="";if(!$("dlg").open)$("dlg").showModal();$("title").focus()}
+function show(d){editing=d.id;$("view").hidden=true;$("form").hidden=false;$("title").value=d.title;$("note").value=d.note;$("due").value=d.due;$("frep").value=d.repeat||"";$("ftime").value=d.time||"";$("ftimeT").textContent=timeLbl(d.repeat);$("fgoal").value=d.goal||1;$("frem").checked=!!d.remind;$("fDayL").hidden=d.repeat!=="weekly";pickDay($("fDays"),daysFor(d));$("err").textContent="";if(!$("dlg").open)$("dlg").showModal();$("title").focus()}
 const edit=id=>{const t=tasks[id];if(t)show({id,title:t.title,note:t.note||"",due:t.due||"",repeat:t.repeat||"",time:t.time||"",wday:t.wday,goal:goalOf(t)})};
 $("frep").onchange=()=>{$("ftimeT").textContent=timeLbl($("frep").value);$("fDayL").hidden=$("frep").value!=="weekly"};
 const draft=()=>!$("dlg").open?null:$("form").hidden?{id:editing,view:true}:{id:editing,title:$("title").value,note:$("note").value,due:$("due").value,repeat:$("frep").value,time:$("ftime").value,wday:dayOf($("fDays")),goal:$("fgoal").value};
@@ -579,7 +582,7 @@ $("form").onsubmit=e=>{
   const id=editing;
   const repeat=$("frep").value;
   if(repeat==="weekly"&&!dayOf($("fDays")).length){$("err").textContent="Pick at least one day.";return}
-  let nt={...t,title,note:$("note").value.trim(),due:$("due").value,repeat,time:$("ftime").value,wday:repeat==="weekly"?dayOf($("fDays")):"",goal:goalOf({goal:$("fgoal").value})};
+  let nt={...t,title,note:$("note").value.trim(),due:$("due").value,repeat,time:$("ftime").value,wday:repeat==="weekly"?dayOf($("fDays")):"",goal:goalOf({goal:$("fgoal").value}),remind:$("frem").checked};
   if(repeat&&!t.repeat)nt={...nt,count:t.done?1:0,streak:t.done?1:0,lastDate:t.done&&t.doneAt?iso(new Date(t.doneAt)):"",done:false};
   if(!repeat&&t.repeat)nt={...nt,done:isDone(t)};
   write([[id,nt]]).then(()=>toast("Saved"),()=>{});
@@ -675,7 +678,7 @@ async function fbInit(){
   const [A,Au,F]=await within(Promise.all([import(FBV+"firebase-app.js"),import(FBV+"firebase-auth.js"),import(FBV+"firebase-firestore.js")]),12000);
   const app=A.initializeApp(FIREBASE_CONFIG);let fs;
   try{fs=F.initializeFirestore(app,{localCache:F.persistentLocalCache()})}catch{fs=F.getFirestore(app)}
-  fb={Au,F,auth:Au.getAuth(app),fs};return fb;
+  fb={Au,F,app,auth:Au.getAuth(app),fs};return fb;
 }
 const firstUser=()=>new Promise(r=>{const off=fb.Au.onAuthStateChanged(fb.auth,u=>{off();r(u)})});
 const fsDB=()=>{const {F,fs}=fb;return{doc:p=>({set:d=>F.setDoc(F.doc(fs,p),d),delete:()=>F.deleteDoc(F.doc(fs,p))}),
@@ -751,6 +754,34 @@ const localKeys=()=>{const out=[];for(let i=0;i<localStorage.length;i++){const k
     }catch(x){busy(false);err(typeof x==="string"?x:authMsg(x))}
   });
 }
+
+/* Reminders. Turning on "Remind me" asks the phone for permission and saves this device's push address under the
+   account (users/{uid}/push). A scheduled job in the GitHub repo (scripts/remind.mjs) sends them: habits at their
+   time (9 AM if none), tasks at 9 AM on their due date, in the phone's time zone. Needs an account, since the job
+   can't see lists kept only on a phone. */
+const VAPID="BJNqZosJip5E8947M3SSUjK0VYt6WYi9Ff0acVIg3DjyNWwKQ5G7H70phf0Y4U4H_KFMI9iUXfP8fGaRdDcHtHo";
+let pushOn=false;
+async function savePush(){
+  const reg=await navigator.serviceWorker.register("firebase-messaging-sw.js",{scope:"./"});
+  await navigator.serviceWorker.ready;
+  const M=await import(FBV+"firebase-messaging.js");
+  const msg=M.getMessaging(fb.app);
+  const token=await M.getToken(msg,{vapidKey:VAPID,serviceWorkerRegistration:reg});
+  if(!token)throw new Error("no token");
+  const id=token.replace(/[^A-Za-z0-9_-]/g,"").slice(-60);
+  await fb.F.setDoc(fb.F.doc(fb.fs,"users/"+acct.uid+"/push/"+id),{token,tz:Intl.DateTimeFormat().resolvedOptions().timeZone||"America/Los_Angeles",at:Date.now()});
+  if(!pushOn){pushOn=true;M.onMessage(msg,p=>toast(p.notification?.body?`Reminder: ${p.notification.body}`:"Reminder"))}
+}
+function enablePush(box){
+  const no=t=>{box.checked=false;toast(t)};
+  if(!FIREBASE_CONFIG||!fb)return no("Reminders aren't ready yet. Try again in a moment.");
+  if(!acct)return no("Sign in under Account to get reminders. They need an account to reach your phone.");
+  if(!("Notification" in window)||!("serviceWorker" in navigator))return no("This browser can't show reminders. On iPhone, open Ithaca from your Home Screen.");
+  const ask=Notification.permission==="default"?Notification.requestPermission():Promise.resolve(Notification.permission);
+  ask.then(p=>{if(p!=="granted")return no("Notifications are off for Ithaca. You can turn them on in your phone's Settings, under Notifications.");
+    return savePush().catch(e=>{console.error(e);no("Reminders couldn't be turned on just now. Try again in a moment.")})});
+}
+["aRem","frem"].forEach(id=>$(id).addEventListener("change",e=>{if(e.target.checked)enablePush(e.target)}));
 const trouble=()=>{if(!ready){$("big").textContent="Becalmed";$("sub").textContent="Your tasks haven't loaded. Try reloading the page."}};
 const readOnly=()=>{$("addBtn").disabled=true;toast("You can look around, but saving needs edit access.")};
 const slow=setTimeout(trouble,10000);
@@ -767,6 +798,7 @@ const slow=setTimeout(trouble,10000);
     if(!s.docs.length&&s.metadata?.fromCache)return;
     tasks=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));
     const first=!ready;ready=true;
+    if(first&&acct&&fb&&typeof Notification!=="undefined"&&Notification.permission==="granted"&&"serviceWorker" in navigator&&Object.values(tasks).some(t=>t.remind))savePush().catch(()=>{});
     if(first){clearTimeout(slow);lastPos=prog();if(canSave===false)readOnly();else{$("addBtn").disabled=false}}
     render();if(first)seedStreak();
     if(first&&pending&&tasks[pending.id]){pending.view?panel(pending.id):show(pending);pending=null}
