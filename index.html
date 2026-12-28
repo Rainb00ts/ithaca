@@ -209,16 +209,16 @@ label input,label textarea{margin-top:4px}
 </div><div class="key" aria-hidden="true"></div></header>
 <main class="in">
   <div id="listView">
-  <div class="addbar"><button type="button" class="main" id="addBtn" disabled>+ Add a ritual or trial</button></div>
-  <section><div class="head"><h2>Rituals</h2><span id="dailyCount"></span></div><div id="daily" class="card"></div></section>
-  <section><div class="head"><h2>Trials</h2><span id="todoCount"></span></div><div id="todo" class="card"></div></section>
+  <div class="addbar"><button type="button" class="main" id="addBtn" disabled>+ Add a habit or task</button></div>
+  <section><div class="head"><h2>Habits</h2><span id="dailyCount"></span></div><div id="daily" class="card"></div></section>
+  <section><div class="head"><h2>Tasks</h2><span id="todoCount"></span></div><div id="todo" class="card"></div></section>
   <section><details id="doneBox"><summary class="head"><h2>Past</h2><span id="doneCount"></span></summary><div id="done" class="card"></div><div class="acts"><button type="button" id="clear" hidden>Clear past tasks</button></div></details></section>
   </div>
   <div id="scrollView" hidden>
    <section><div class="head"><h2>Scrolls</h2><span id="scrSum"></span></div><p class="cap">A scroll for every land. <span style="font-size:13px;opacity:.8;white-space:nowrap">· Translated by Samuel Butler (1900)</span></p><div id="scrList"></div></section>
   </div>
   <div id="streakView" hidden>
-   <section><div class="head"><h2>Streak</h2><span id="stkSum"></span></div><div id="stkList" class="card"></div><p class="cap">Finish any one ritual in a day to keep your streak going. Trials don't count toward it.</p></section>
+   <section><div class="head"><h2>Streak</h2><span id="stkSum"></span></div><div id="stkList" class="card"></div><p class="cap">Finish any one habit in a day to keep your streak going. Tasks don't count toward it.</p></section>
    <section><div class="head"><h2>Badges</h2><span id="bdgSum"></span></div><p class="cap" id="bdgHint">Keep your streak going this many days in a row to earn each one. Badges stay yours, even if a streak breaks.</p><div id="bdgGrid" class="badges"></div></section>
   </div>
 </main>
@@ -247,8 +247,8 @@ label input,label textarea{margin-top:4px}
  </form></dialog>
 <dialog id="adlg" aria-labelledby="aTitle"><div class="key" aria-hidden="true"></div>
  <form id="aform" novalidate autocomplete="off">
-  <h2 id="aTitle">New ritual or trial</h2>
-  <div class="kind" role="group" aria-label="Kind"><button type="button" id="kRit" aria-pressed="true">Ritual</button><button type="button" id="kTri" aria-pressed="false">Trial</button></div>
+  <h2 id="aTitle">New habit or task</h2>
+  <div class="kind" role="group" aria-label="Kind"><button type="button" id="kRit" aria-pressed="true">Habit</button><button type="button" id="kTri" aria-pressed="false">Task</button></div>
   <p class="cap" id="kHint"></p>
   <label>Name<input id="aName" maxlength="120" placeholder="What is it?"></label>
   <div id="aRit"><label>Repeats<select id="aRep"><option value="daily">Every day</option><option value="weekly">Every week</option></select></label>
@@ -259,11 +259,11 @@ label input,label textarea{margin-top:4px}
   <p class="cap" id="aGoalH">Leave it at 1 for a simple tick. Above 1, each tap on its box adds one.</p>
   <label>Note (optional)<textarea id="aNote" maxlength="500"></textarea></label>
   <p class="err" id="aErr" role="alert"></p>
-  <div class="acts"><button class="main" id="aSave">Add ritual</button><button type="button" id="aCancel">Cancel</button></div>
+  <div class="acts"><button class="main" id="aSave">Add habit</button><button type="button" id="aCancel">Cancel</button></div>
  </form></dialog>
 <dialog id="rdlg" aria-labelledby="rTitle">
   <h2 id="rTitle">Reset your journey?</h2>
-  <p>Odysseus sails back to Troy and starts the voyage again. Your rituals, trials and Past list stay as they are.</p>
+  <p>Odysseus sails back to Troy and starts the voyage again. Your habits, tasks and Past list stay as they are.</p>
   <p class="err" id="rErr" role="alert"></p>
   <div class="acts"><button type="button" class="main danger" id="rYes">Reset journey</button><button type="button" id="rNo">Keep going</button></div>
 </dialog>
@@ -414,9 +414,9 @@ function render(){
 
   const dLeft=daily.filter(id=>!isDone(tasks[id])&&!offDay(tasks[id])).length;
   $("dailyCount").textContent=daily.length?(dLeft?`${dLeft} left`:"All done"):"";
-  $("daily").innerHTML=daily.length?`<ul>${daily.map(id=>row(id,tasks[id])).join("")}</ul>`:`<p class="empty">No rituals yet. Tap the Add button above to start your first one.</p>`;
+  $("daily").innerHTML=daily.length?`<ul>${daily.map(id=>row(id,tasks[id])).join("")}</ul>`:`<p class="empty">No habits yet. Tap the Add button above to start your first one.</p>`;
   {const od=todo.filter(id=>lateT(tasks[id])).length;$("todoCount").textContent=todo.length?`${todo.length} left${od?` · ${od} overdue`:""}`:""}
-  $("todo").innerHTML=todo.length?`<ul>${todo.map(id=>row(id,tasks[id])).join("")}</ul>`:`<p class="empty">${ids.some(id=>!tasks[id].repeat)?"Every trial is beaten. Calm seas.":"No trials yet. Tap the Add button above to set one."}</p>`;
+  $("todo").innerHTML=todo.length?`<ul>${todo.map(id=>row(id,tasks[id])).join("")}</ul>`:`<p class="empty">${ids.some(id=>!tasks[id].repeat)?"Every task is done. Calm seas.":"No tasks yet. Tap the Add button above to add one."}</p>`;
   $("doneCount").textContent=done.length?String(done.length):"";
   $("done").innerHTML=done.length?`<ul>${done.map(id=>row(id,tasks[id])).join("")}</ul>`:`<p class="empty">Tasks you tick off land here.</p>`;
   $("clear").hidden=!done.some(id=>!tasks[id].repeat);
@@ -448,7 +448,7 @@ const daysFor=d=>{const ds=daysOf({repeat:"weekly",wday:d.wday});return ds||[new
 $("aRep").addEventListener("change",()=>{$("aDayL").hidden=$("aRep").value!=="weekly"});
 let aKind="ritual";
 const setKind=k=>{aKind=k;const r=k==="ritual";$("kRit").setAttribute("aria-pressed",String(r));$("kTri").setAttribute("aria-pressed",String(!r));
-  $("aRit").hidden=!r;$("aTri").hidden=r;$("aSave").textContent=r?"Add ritual":"Add trial";
+  $("aRit").hidden=!r;$("aTri").hidden=r;$("aSave").textContent=r?"Add habit":"Add task";
   $("kHint").textContent=r?"Something you do again and again, like reading every day.":"Something you do once, like a call or an errand.";};
 const openAdd=(k="ritual")=>{$("aform").reset();$("aErr").textContent="";setKind(k);$("aDayL").hidden=true;pickDay($("aDays"),new Date().getDay());if(!$("adlg").open)$("adlg").showModal();$("aName").focus()};
 $("addBtn").onclick=()=>{const b=$("addBtn");try{navigator.vibrate?.(12)}catch{}b.classList.add("pressed");setTimeout(()=>{b.classList.remove("pressed");openAdd()},90)};
@@ -462,7 +462,7 @@ $("aform").onsubmit=e=>{
   if(repeat==="weekly"&&!wday.length){$("aErr").textContent="Pick at least one day.";return}
   write([[crypto.randomUUID(),{title,note:$("aNote").value.trim(),due,done:false,doneAt:null,archived:false,created:Date.now(),repeat,time,goal:goalOf({goal:$("aGoal").value}),prog:0,...(rit&&{wday,count:0,streak:0,lastDate:""})}]]).catch(()=>{});
   $("adlg").close();
-  toast(rit?`${title} added to Rituals${repeat==="weekly"?`, ${repLabel({repeat,wday})}`:""}${time?` at ${clock(time)}`:""}`:`${title} added to Trials${due?`, due ${nice(due)}`:""}${time?`${due?"":", due"} by ${clock(time)}`:""}`);
+  toast(rit?`${title} added to Habits${repeat==="weekly"?`, ${repLabel({repeat,wday})}`:""}${time?` at ${clock(time)}`:""}`:`${title} added to Tasks${due?`, due ${nice(due)}`:""}${time?`${due?"":", due"} by ${clock(time)}`:""}`);
 };
 function setDone(id,on,extra){
   const before=tasks[id];if(!before)return;
@@ -566,7 +566,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()})
 function streaksView(){
   const cur=curStreak(),best=bestStreak(),doneToday=sdays.has(today());
   $("topStreak").innerHTML=cur?`${WREATH}${cur}-day streak`:"";
-  $("stkSum").textContent=doneToday?"Today counts":cur?"Finish a ritual today to keep it":"";
+  $("stkSum").textContent=doneToday?"Today counts":cur?"Finish a habit today to keep it":"";
   $("stkList").innerHTML=`<div class="bigstreak"><div class="ring${cur?"":" zero"}" role="img" aria-label="${cur}-day streak">${WREATH}<b>${cur}</b></div><div><strong>${cur===1?"1 day":`${cur} days`} in a row</strong><small>Best: ${best} ${best===1?"day":"days"}</small></div></div>`;
   if(ready&&db&&base){const fresh=BADGES.filter(([n])=>best>=n&&!badges[n]);if(fresh.length){const at=Date.now();fresh.forEach(([n])=>badges[n]={at});db.doc(base+"meta/badges").set({earned:badges}).catch(()=>{});toast(`Badge earned: ${fresh[fresh.length-1][1]}`)}}
   const got=BADGES.filter(([n])=>badges[n]).length;$("bdgSum").textContent=`${got} of ${BADGES.length}`;
@@ -655,7 +655,7 @@ const localKeys=()=>{const out=[];for(let i=0;i<localStorage.length;i++){const k
     in:()=>["Sign in",`<form data-v="in" novalidate>${NAMEF}<label>Password<input name="p" type="password" autocomplete="current-password"></label><p class="err" role="alert"></p><div class="acts"><button class="main">Sign in</button><button type="button" data-close>Cancel</button></div></form><button type="button" class="lnk" data-go="up">New here? Create an account</button><br><button type="button" class="lnk" data-go="rec">Forgot your password? Use your recovery code</button>`],
     up:()=>["Create an account",`<form data-v="up" novalidate>${NAMEF}<p class="cap">3 to 20 letters, numbers, dots or underscores. Only one person can have each name.</p><label>Password<input name="p" type="password" autocomplete="new-password"></label><label>Password again<input name="p2" type="password" autocomplete="new-password"></label><p class="err" role="alert"></p><div class="acts"><button class="main">Create account</button><button type="button" data-close>Cancel</button></div></form><button type="button" class="lnk" data-go="in">Already have one? Sign in</button>`],
     rec:()=>["Reset your password",`<form data-v="rec" novalidate>${NAMEF}<label>Recovery code<input name="c" autocapitalize="characters" spellcheck="false" autocomplete="off" placeholder="XXXXX-XXXXX-XXXXX-XXXXX"></label><label>New password<input name="p" type="password" autocomplete="new-password"></label><label>New password again<input name="p2" type="password" autocomplete="new-password"></label><p class="err" role="alert"></p><div class="acts"><button class="main">Reset password</button><button type="button" data-close>Cancel</button></div></form><button type="button" class="lnk" data-go="in">Back to sign in</button>`],
-    me:()=>["Your account",`<p class="who">Signed in as <b>${esc(acct?.name||"")}</b>.</p><p>Your rituals, trials, streaks and scrolls follow you to any phone or computer where you sign in.</p><div class="acts"><button type="button" data-go="see">Show recovery code</button><button type="button" data-go="pw">Change password</button><button type="button" id="acOut">Sign out</button></div><div class="acts"><button type="button" data-close>Close</button></div>`],
+    me:()=>["Your account",`<p class="who">Signed in as <b>${esc(acct?.name||"")}</b>.</p><p>Your habits, tasks, streaks and scrolls follow you to any phone or computer where you sign in.</p><div class="acts"><button type="button" data-go="see">Show recovery code</button><button type="button" data-go="pw">Change password</button><button type="button" id="acOut">Sign out</button></div><div class="acts"><button type="button" data-close>Close</button></div>`],
     pw:()=>["Change password",`<form data-v="pw" novalidate><label>Current password<input name="o" type="password" autocomplete="current-password"></label><label>New password<input name="p" type="password" autocomplete="new-password"></label><label>New password again<input name="p2" type="password" autocomplete="new-password"></label><p class="cap">You'll get a new recovery code, and the old one stops working.</p><p class="err" role="alert"></p><div class="acts"><button class="main">Change password</button><button type="button" data-go="me">Back</button></div></form>`],
     see:()=>["Show recovery code",`<form data-v="see" novalidate><p>Type your password to see your recovery code.</p><label>Password<input name="o" type="password" autocomplete="current-password"></label><p class="err" role="alert"></p><div class="acts"><button class="main">Show code</button><button type="button" data-go="me">Back</button></div></form>`],
     mine:c=>["Your recovery code",`<p>If you ever forget your password, this code lets you set a new one. Keep it somewhere safe.</p><div class="code" id="acCode">${esc(c)}</div><p class="err" role="alert"></p><div class="acts"><button type="button" id="acCopy">Copy code</button><button type="button" class="main" data-go="me">Done</button></div>`],
