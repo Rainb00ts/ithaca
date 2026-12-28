@@ -213,7 +213,7 @@ label input,label textarea{margin-top:4px}
   <div class="addbar"><button type="button" class="main" id="addBtn" disabled>+ Add a habit or task</button></div>
   <section><div class="head"><h2>Habits</h2><span id="dailyCount"></span></div><div id="daily" class="card"></div></section>
   <section><div class="head"><h2>Tasks</h2><span id="todoCount"></span></div><div id="todo" class="card"></div></section>
-  <section><details id="doneBox"><summary class="head"><h2>Past</h2><span id="doneCount"></span></summary><div id="done" class="card"></div><div class="acts"><button type="button" id="clear" hidden>Clear past tasks</button></div></details></section>
+  <section><details id="doneBox"><summary class="head"><h2>Past Tasks</h2><span id="doneCount"></span></summary><div id="done" class="card"></div><div class="acts"><button type="button" id="clear" hidden>Clear past tasks</button></div><div class="confirm" id="clrAsk" hidden><p>Clear every task in Past Tasks? Your streak, scrolls, badges and habits stay as they are.</p><div class="acts"><button type="button" class="main danger" id="clrYes">Clear them</button><button type="button" id="clrNo">Keep them</button></div></div></details></section>
   </div>
   <div id="scrollView" hidden>
    <section><div class="head"><h2>Scrolls</h2><span id="scrSum"></span></div><p class="cap">A scroll for every land. <span style="font-size:13px;opacity:.8;white-space:nowrap">· Translated by Samuel Butler (1900)</span></p><div id="scrList"></div></section>
@@ -264,7 +264,7 @@ label input,label textarea{margin-top:4px}
  </form></dialog>
 <dialog id="rdlg" aria-labelledby="rTitle">
   <h2 id="rTitle">Reset your journey?</h2>
-  <p>Odysseus sails back to Troy and starts the voyage again. Your habits, tasks and Past list stay as they are.</p>
+  <p>Odysseus sails back to Troy and starts the voyage again. Your habits, tasks and Past Tasks stay as they are.</p>
   <p class="err" id="rErr" role="alert"></p>
   <div class="acts"><button type="button" class="main danger" id="rYes">Reset journey</button><button type="button" id="rNo">Keep going</button></div>
 </dialog>
@@ -428,8 +428,8 @@ function render(){
   {const od=todo.filter(id=>lateT(tasks[id])).length;$("todoCount").textContent=todo.length?`${todo.length} left${od?` · ${od} overdue`:""}`:""}
   $("todo").innerHTML=todo.length?`<ul>${todo.map(id=>row(id,tasks[id])).join("")}</ul>`:`<p class="empty">${ids.some(id=>!tasks[id].repeat)?"Every task is done. Calm seas.":"No tasks yet. Tap the Add button above to add one."}</p>`;
   $("doneCount").textContent=done.length?String(done.length):"";
-  $("done").innerHTML=done.length?`<ul>${done.map(id=>row(id,tasks[id])).join("")}</ul>`:`<p class="empty">Tasks you tick off land here.</p>`;
-  $("clear").hidden=!done.some(id=>!tasks[id].repeat);
+  $("done").innerHTML=done.length?`<ul>${done.map(id=>row(id,tasks[id])).join("")}</ul>`:`<p class="empty">Tasks you finish land here.</p>`;
+  $("clear").hidden=!done.some(id=>!tasks[id].repeat);if($("clear").hidden)$("clrAsk").hidden=true;
   if(lastPos!==null&&seenSeed&&d>lastPos)toast(day===0?(pos===LEGS?"You reached Ithaca. Well sailed!":`You reached ${short(pos)}!`):`Day ${day} of ${LEG} to ${short(next)}`,undoFn);
   lastPos=d;if(seeded)seenSeed=true;
   if($("dlg").open&&$("form").hidden)panel(editing);
@@ -566,10 +566,12 @@ $("form").onsubmit=e=>{
   panel(id);
 };
 $("del").onclick=()=>{const id=editing,t=tasks[id];$("dlg").close();if(!t)return;lastPos=null;write([[id,null]]).then(()=>{lastPos=prog();toast(`${t.title} deleted`,()=>{lastPos=null;write([[id,t]]).then(()=>lastPos=prog(),()=>{})})},()=>{})};
-$("clear").onclick=()=>{
+$("clear").onclick=()=>{$("clrAsk").hidden=false;$("clrNo").focus()};
+$("clrNo").onclick=()=>{$("clrAsk").hidden=true;$("clear").focus()};
+$("clrYes").onclick=()=>{$("clrAsk").hidden=true;
   const ids=Object.keys(tasks).filter(id=>!tasks[id].repeat&&tasks[id].done&&!tasks[id].archived),old=ids.map(id=>[id,tasks[id]]);
   write(ids.map(id=>[id,{...tasks[id],archived:true}])).catch(()=>{});
-  toast("Past list cleared. Your journey progress stays.",()=>write(old).catch(()=>{}));
+  toast("Past Tasks cleared. Your streak and scrolls stay.",()=>write(old).catch(()=>{}));
 };
 $("undo").onclick=()=>{$("toast").hidden=true;const f=undoFn;undoFn=null;if(f){lastPos=null;Promise.resolve(f()).finally(()=>lastPos=prog())}};
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)render()});
