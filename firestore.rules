@@ -1,0 +1,28 @@
+rules_version = '2';
+// Ithaca: each person can only read and write their own lists.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // usernames/{name}: claims a username. Anyone can check whether a name is taken (get),
+    // nobody can list them all. A name can only be claimed by the account whose hidden
+    // sign-in address is that same name, and it can never be handed to someone else.
+    match /usernames/{name} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if request.auth != null
+        && name.matches('^[a-z0-9_.]{3,20}$')
+        && request.auth.token.email == name + '@users.ithaca.invalid'
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'display', 'rec', 'at']);
+      allow update: if request.auth != null
+        && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rec', 'at']);
+      allow delete: if false;
+    }
+
+    // users/{uid}/...: a person's rituals, trials, streak, badges and scrolls.
+    match /users/{uid}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+  }
+}
