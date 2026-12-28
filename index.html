@@ -184,6 +184,7 @@ label input,label textarea{margin-top:4px}
    <g fill="none" stroke="#7fb3d9" stroke-width="2.5" stroke-linecap="round" opacity=".55"><path d="M-10 146q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0"/><path d="M4 160q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0q14 -8 28 0t28 0" opacity=".6"/></g>
    <path d="M68.0 130H575.0" stroke="#d9b45a" stroke-width="2" stroke-dasharray="2 7" stroke-linecap="round" opacity=".6"/>
    <path id="sailed" d="M68.0 130H68.0" stroke="#d9b45a" stroke-width="3" stroke-linecap="round"/>
+   <text id="nextName" x="594" y="84" text-anchor="end" font-family="Cinzel, Times New Roman, serif" font-size="13" font-weight="600" fill="#0f3d63"></text>
    <g id="nextIsle" transform="translate(548 0)"><path d="M0 126Q8 114 22 110Q34 99 50 100Q68 102 76 112Q84 118 88 126Z" fill="#e6cf96"/><path d="M5 119Q10 113 22 110Q34 99 50 100Q68 102 76 112Q82 116 84 120Q46 116 5 119Z" fill="#7d8f4e"/><path d="M47 104V91" stroke="#6b4423" stroke-width="2.2" stroke-linecap="round"/><path d="M47 91q-8-3-12 2M47 91q8-4 12 1M47 91q-4-6-10-5M47 91q4-7 10-5" stroke="#5f7a3a" stroke-width="2.6" fill="none" stroke-linecap="round"/></g>
    <g id="stops"></g>
    <g transform="translate(-32 0)"><g><path d="M56 126Q64 112 80 107Q94 92 116 93Q140 95 151 107Q162 114 168 126Z" fill="#e6cf96"/><path d="M61 118Q66 110 80 107Q94 92 116 93Q140 95 151 107Q160 112 163 118Q112 114 61 118Z" fill="#7d8f4e"/><path d="M92 104v-16h4v4h4v-4h4v4h4v-4h4v4h4v-4h4v4h4v-4h4v16Z" fill="#f5edd9"/><path d="M85 104v-20h7v20ZM128 104v-20h7v20Z" fill="#d9b45a"/><path d="M107 104v-7a3 3 0 0 1 6 0v7Z" fill="#0f3d63"/></g>
@@ -300,7 +301,8 @@ const short=i=>STOPS[i][0].split(",")[0];
 function strip(pos,day,next){
   $("stops").innerHTML=Array.from({length:LEG},(_,i)=>{const k=i+1,on=k<=day;return `<circle cx="${dx(k).toFixed(1)}" cy="130" r="${k===day?6:4}" fill="${on?"#d9b45a":"#f5edd9"}" stroke="#0f3d63" stroke-width="2" opacity="${on?1:.6}"/>`}).join("");
   $("sailed").setAttribute("d",`M${DX0} 130H${dx(day).toFixed(1)}`);
-  $("ship").style.transform=`translate(${Math.max(dx(day)-98,-6)}px,75px) scale(.45)`;
+  $("ship").style.transform=`translate(${(dx(day)-50).toFixed(1)}px,75px) scale(.45)`;
+  $("nextName").textContent=short(next);
   $("horse").style.display=pos===0?"":"none";
   $("strip").setAttribute("aria-label",`Odysseus's ship at ${STOPS[pos][0]}, day ${day} of ${LEG} on the way to ${STOPS[next][0]}`);
 }
