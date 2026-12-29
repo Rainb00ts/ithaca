@@ -147,6 +147,11 @@ dialog[open]{animation:slide .32s cubic-bezier(.2,.7,.3,1)}
 @media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
 dialog::backdrop{background:#0007}
 dialog{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* Item and Add panels open as a card in the middle of the screen, like Voyage. */
+#dlg,#adlg{margin:auto;height:fit-content;max-height:calc(100% - 32px);width:min(480px,calc(100% - 24px));border-radius:16px;box-shadow:0 12px 40px #0008}
+#dlg[open],#adlg[open]{animation:pop .22s cubic-bezier(.2,.7,.3,1)}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.97)}}
+@media(prefers-reduced-motion:reduce){#dlg[open],#adlg[open]{animation:none}}
 body.locked{position:fixed;left:0;right:0;width:100%;overflow:hidden}
 dialog .key{margin:0 -20px 20px;border-top:0}
 #pTitle{font-size:clamp(24px,6vw,30px);overflow-wrap:anywhere;padding-right:44px}
